@@ -1,0 +1,73 @@
+
+name: Build OutdoorMaster IPA
+
+on:
+
+workflow_dispatch:
+
+push:
+
+branches: [ main ]
+
+jobs:
+
+build:
+
+runs-on: macos-latest
+
+steps:
+
+- name: Checkout
+
+uses: actions/checkout@v4
+
+- name: Extract project ZIP
+
+run: unzip -o OutdoorMaster_iPhone_CloudBuild.zip -d .
+
+- name: Build iOS app
+
+run: |
+
+xcodebuild \
+
+-project OutdoorMaster/OutdoorMaster.xcodeproj \
+
+-scheme OutdoorMaster \
+
+-configuration Release \
+
+-sdk iphoneos \
+
+-derivedDataPath build \
+
+CODE_SIGNING_ALLOWED=NO \
+
+CODE_SIGNING_REQUIRED=NO \
+
+CODE_SIGN_IDENTITY="" \
+
+build
+
+- name: Package IPA
+
+run: |
+
+mkdir -p Payload
+
+cp -R build/Build/Products/Release-iphoneos/OutdoorMaster.app Payload/
+
+zip -r OutdoorMaster-unsigned.ipa Payload
+
+- name: Upload IPA
+
+uses: actions/upload-artifact@v4
+
+with:
+
+name: OutdoorMaster-unsigned-IPA
+
+path: OutdoorMaster-unsigned.ipa
+
+retention-days: 7
+
